@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>HTML Editor</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- The scripts below are used only to define functions -->
+    <script src="selection.js"></script>
+    <script src="edit.js"></script>
+    <script src="object-creation.js"></script>
+    <script src="object-transformation.js"></script>
+    <script src="world-transformation.js"></script>
+    <script src="export.js"></script>
+    <script src="textTools.js"></script>
+    <script src="shapeTools.js"></script>
+    <script src="ui-generic.js"></script>
+    <script src="math-generic.js"></script>
+</head>
+
+<body style="background-color: lightgray;">
+<div id="ui">
+    <div id="overlay" style="display: none"></div>
+    <div id="contextMenu" style="display: none"></div>
+    <div id="transformInfo">
+        <div id="mouseCoordinatesDisplay"></div>
+        <div id="zoomDisplay"></div>
+    </div>
+
+    <div id="mainToolbar" class="HBox" style="padding: 4px">
+        <input id="title" type="text" onfocus="focusInput(this)" onblur="blurInput(this)" value="Untitled" data-default="Untitled" style="padding: 2px; width: 100px; color: gray">
+        <div style="position: relative">
+            <button onclick="shapeOptions.style.display='flex'" onblur="if (!currentTarget.closest('#shapeOptions')) shapeOptions.style.display = 'none'">Create Shape</button>
+            <div id="shapeOptions" class="VBox" style="gap: 0px">
+                <div class="HBox" style="gap: 0px; width: 96px">
+                    <button onclick="createCircle()"><div class="circle" style="background: gray"></div></button>
+                    <button onclick="createRectangle()"><div class="rectangle" style="background: gray"></div></button>
+                    <button onclick="createPolygon('50,0 100,100 0,100')"><svg viewBox="0 0 100 100" preserveAspectRatio="none" class="polygon"><polygon points="50,0 100,100 0,100" style="fill: gray;"></polygon></svg></button>
+                    <button onclick="createPolygon('0,0 100,100 0,100')"><svg viewBox="0 0 100 100" preserveAspectRatio="none" class="polygon"><polygon points="0,0 100,100 0,100" style="fill: gray;"></polygon></svg></button>
+                    <button onclick="createPolygon('50,0 100,50 50,100 0,50')"><svg viewBox="0 0 100 100" preserveAspectRatio="none" class="polygon"><polygon points="50,0 100,50 50,100 0,50" style="fill: gray;"></polygon></svg></button>
+                </div>
+                <div class="HBox" style="gap: 0px; width: 96px">
+                    <button onclick="createPolygon('50,0 97,34 79,100 21,100 3,34')"><svg viewBox="0 0 100 100" preserveAspectRatio="none" class="polygon"><polygon points="50,0 97,34 79,100 21,100 3,34" style="fill: gray;"></polygon></svg></button>
+                    <button onclick="createPolygon('50,0 100,25 100,75 50,100 0,75 0,25')"><svg viewBox="0 0 100 100" preserveAspectRatio="none" class="polygon"><polygon points="50,0 100,25 100,75 50,100 0,75 0,25" style="fill: gray;"></polygon></svg></button>
+                    <button onclick="createPolygon('50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35')"><svg viewBox="0 0 100 100" preserveAspectRatio="none" class="polygon"><polygon points="50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35
+" style="fill: gray;"></polygon></svg></button>
+                    <button onclick="createPolygon('0,25 60,25 60,0 100,50 60,100 60,75 0,75')"><svg viewBox="0 0 100 100" preserveAspectRatio="none" class="polygon"><polygon points="0,25 60,25 60,0 100,50 60,100 60,75 0,75" style="fill: gray;"></polygon></svg></button>
+                    <button onclick="createPolygon('20,0 100,0 80,100 0,100')"><svg viewBox="0 0 100 100" preserveAspectRatio="none" class="polygon"><polygon points="20,0 100,0 80,100 0,100" style="fill: gray;"></polygon></svg></button>
+                </div>
+            </div>
+        </div>
+        <button onclick="openDialogBox(document.getElementById('imageInput'))">Create Image</button>
+        <button onclick="createTextbox('New editable text here')">Create Textbox</button>
+        <button onclick="openDialogBox(document.getElementById('resizeBorderInput'))">Resize</button>
+        <button onclick="returnToOrigin()">Go to (0,0)</button>
+        <button onclick="document.getElementById('fileInput').click()">Import</button>
+        <button onclick="openDialogBox(document.getElementById('exportSettings'))">Export</button>
+        <button onclick="openDialogBox(document.getElementById('settings'))">Setting​s</button>
+        <button onclick="openDialogBox(document.getElementById('help'))">HELP</button>
+    </div>
+    <input id="fileInput" type="file" accept=".html" style="display: none" onchange="importHTML(this)">
+
+    <div id="objectToolbar" class="HBox" style="padding: 2px; gap: 10px; display: none">
+        <div id="textTools" class="HBox" style="margin-left: 2px; margin-right: 2px">
+           <div id="fontControl" style="position: relative">
+                <input id="fontNameInput" type="text" oninput="searchFonts()" onfocus="focusInput(this); this.style.fontFamily='Arial'; openFontDropdown()" onblur="resetFontNameInput(objects.querySelectorAll('.textbox.selected')); if (!currentTarget.closest('#fontDropdown')) fontDropdown.style.display = 'none'" style="padding: 2px; width: 105px; font-size: 12px;" data-default="--">
+                <div id="fontDropdown" class="VBox" style="gap: 0px; display: none"></div>
+            </div>
+            <div id="fontSizeControl" class="HBox" style="gap: 2px; background: white; border: 1px solid gray; border-radius: 3px">
+                <button onclick="changeFontSizes(1)" style="margin: 3px">+</button>
+                <input id="fontSizeInput" type="number" onchange="if (parseFloat(this.value) <= 0){this.value = 1} applyFontSizeToSelected()" value="12" style="width: 20px; text-align: center">
+                <button onclick="changeFontSizes(-1)" style="margin: 3px">-</button>
+            </div>
+            <div id="textColorControl" style="position: relative">
+                <input id="textColorInput" type="color" onblur="applyTextColorToSelected()" value="#000000" style="height: 22px; width: 21px;">
+                <button id="textColorButton" style="position: absolute; height: 100%; width: 100%; transform: translateX(-100%);" onclick="document.getElementById('textColorInput').focus(); document.getElementById('textColorInput').click()"><u>A</u></button>
+            </div>
+            <div id="textDecorationControl" class="HBox" style="gap: 0px; background: white; border: 1px solid gray; border-radius: 3px">
+                <button onclick="applyTextDecorationToSelected('bold')" style="margin: 3px"><b>B</b></button>
+                <button onclick="applyTextDecorationToSelected('italic')" style="margin: 3px"><i>I</i></button>
+                <button onclick="applyTextDecorationToSelected('underline')" style="margin: 3px"><u>U</u></button>
+            </div>
+        </div>
+        <div id="shapeTools" class="HBox" style="margin-left: 2px; margin-right: 2px">
+            <div id="shapeColorControl" style="position: relative">
+                <input id="shapeColorInput" type="color" onblur="applyShapeColorToSelected()" value="#000000" style="height: 22px; width: 21px;">
+            </div>
+            <div id="borderColorControl" style="position: relative">
+                <input id="borderColorInput" type="color" onblur="applyBorderColorToSelected()" value="#000000" style="height: 22px; width: 21px;">
+                <button id="borderColorButton" style="position: absolute; height: 100%; width: 100%; transform: translateX(-100%); padding: 4px" onclick="document.getElementById('borderColorInput').focus(); document.getElementById('borderColorInput').click()"><div class="rectangle" style="background: transparent; outline: 1px solid black"></button>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="imageInput" class="dialogBox" style="display: none">
+        <button class="x" onclick="closeDialogBox(this)">x</button>
+        <div class="title">Create Image</div>
+        <input id="srcInput" type="text" value="Enter Image Source" data-default="Enter Image Source" onfocus="focusInput(this)" onblur="blurInput(this)" data-reset='default' style="padding: 2px; width: 200px; align-self: center; color: gray">
+        <button onclick="createImage()" style="align-self: center">Create Image</button>
+        <div id="imageErrorMsg" class="errorMsg" data-reset='hide' style="align-self: center;">*Invalid image source</div>
+    </div>
+
+    <div id="resizeBorderInput" class="dialogBox" style="display: none">
+        <button class="x" onclick="closeDialogBox(this)">x</button>
+        <div class="title">Resize Border</div>
+        <div class="HBox">
+            <div class="header">Width:</div>
+            <input id="widthInput" type="number" data-reset='default' style="padding: 2px; width: 150px; align-self: center">
+            <div>px</div>
+        </div>
+        <div class="HBox">
+            <div class="header">Height:</div>
+            <input id="heightInput" type="number" data-reset='default' style="padding: 2px; width: 150px; align-self: center">
+            <div>px</div>
+        </div>
+        <button onclick="resizeBorder()" style="align-self: center">Resize</button>
+        <div id="resizeErrorMsg" class="errorMsg" data-reset='hide' style="align-self: center">*Please enter width and height</div>
+    </div>
+
+    <div id="exportSettings" class="dialogBox" style="display: none; padding-left: 12px">
+        <button class="x" onclick="closeDialogBox(this)">x</button>
+        <div class="title">Export Settings:</div>
+        <div class="header">Panning:</div>
+        <label style="padding-left: 10px"><input type="checkbox" id="restrictPanning" checked>Restrict panning</label>
+        <div class="header">Zooming:</div>
+        <label style="padding-left: 10px"><input type="checkbox" id="allowZooming" onclick="
+            document.getElementById('minZoom').disabled = !this.checked;
+            document.getElementById('maxZoom').disabled = !this.checked;
+            if (this.checked){
+            document.getElementById('minZoomInput').disabled = !document.getElementById('minZoom').checked;
+            document.getElementById('maxZoomInput').disabled = !document.getElementById('maxZoom').checked;
+            }
+            else{
+                document.getElementById('minZoomInput').disabled = true;
+                document.getElementById('maxZoomInput').disabled = true;
+            }
+        " checked>Allow zooming</label>
+        <div class="HBox">
+            <label style="padding-left: 10px"><input type="checkbox" id="minZoom" onclick="document.getElementById('minZoomInput').disabled = !this.checked">Min zoom: </label>
+            <input style="display: inline" type="number" id="minZoomInput" disabled>
+        </div>
+        <div class="HBox">
+            <label style="padding-left: 10px"><input type="checkbox" id="maxZoom" onclick="document.getElementById('maxZoomInput').disabled = !this.checked">Max zoom: </label>
+            <input type="number" id="maxZoomInput" disabled>
+        </div>
+        <button onclick="exportAsHTML()" style="align-self: center">Export as HTML</button>
+        <div id="exportErrorMsg" class="errorMsg" data-reset='hide' style="align-self: center;">Default</div>
+    </div>
+
+    <div id="settings" class="dialogBox" style="display: none">
+        <button class="x" onclick="closeDialogBox(this)">x</button>
+        <div class="title">Settings:</div>
+        <div class="header">Tools:</div>
+        <div class="HBox">
+            <div style="padding-left: 10px">Ctrl+V:</div>
+            <label><input type="radio" name="pasteSetting" value="default" checked>Paste at original location</label>
+            <label><input type="radio" name="pasteSetting" value="atMouse">Paste at current mouse location</label>
+        </div>
+        <div class="header">View:</div>
+        <label style="padding-left: 10px"><input type="checkbox" onclick="if (this.checked) document.getElementById('mouseCoordinatesDisplay').style.display = 'block'; else document.getElementById('mouseCoordinatesDisplay').style.display = 'none'" checked>Display mouse position</label>
+        <label style="padding-left: 10px"><input type="checkbox" onclick="if (this.checked) document.getElementById('zoomDisplay').style.display = 'block'; else document.getElementById('zoomDisplay').style.display = 'none'" checked>Display zoom</label>
+    </div>
+
+    <div id="help" class="dialogBox" style="display: none">
+        <button class="x" onclick="closeDialogBox(this)">x</button>
+        <div class="title">Controls:</div>
+        <li>Hold Middle Click and move mouse to pan</li>
+        <li>Pinch gesture OR hold Left Ctrl and scroll to zoom</li>
+        <li>Ctrl+Z to undo edits; Ctrl+Y to redo edits</li>
+        <li>Click on an object to select it; hold Left Shift to allow multiple selections</li>
+        <li>Click anywhere to deselect all objects; hold Left Shift and click to deselect a single object</li>
+        <li>Drag and drop selected objects to move them</li>
+        <li>Ctrl+C to copy selected; Ctrl+V to paste</li>
+        <li>Press Delete to delete selected objects</li>
+        <div>Handles for resizing and rotating objects will appear when they are selected.</div>
+    </div>
+</div>
+<div id="cameraLayer">
+    <div id="world">
+        <div id="worldBorder"></div>
+        <div id="objects"></div>
+        <div id="selector" class="target" data-rotation="0" data-centerx="0" data-centery="0"></div>
+        <div id="selectedBorder" data-rotation="0" data-centerx="0" data-centery="0">
+            <div id="rotationhandle" class="target"></div>
+            <div id="topright" class="resizehandle target"></div>
+            <div id="top" class="resizehandle target"></div>
+            <div id="topleft" class="resizehandle target"></div>
+            <div id="left" class="resizehandle target"></div>
+            <div id="bottomleft" class="resizehandle target"></div>
+            <div id="bottom" class="resizehandle target"></div>
+            <div id="bottomright" class="resizehandle target"></div>
+            <div id="right" class="resizehandle target"></div>
+        </div>
+    </div>
+</div>
+
+<script src="start.js"></script>
+
+</body>
+
+</html>
