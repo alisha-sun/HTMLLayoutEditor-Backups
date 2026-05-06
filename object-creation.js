@@ -20,7 +20,7 @@ function createTextbox(text, x, y){
         div.style.left = x + "px";
         div.style.top = y + "px";
     }
-    objects.appendChild(div);
+    currentLayer.appendChild(div);
     addHistory(true);
     clearSelected(div);
     div.firstChild.contentEditable = "true";
@@ -39,7 +39,7 @@ function createImage(){
         div.style.width = 200/zoom+"px";
         div.style.left = ((window.innerWidth/2)/zoom - parseFloat(world.style.left) - parseFloat(div.style.width)/2) + "px";
         div.style.top = ((window.innerHeight/2)/zoom - parseFloat(world.style.top)) + "px";
-        objects.appendChild(div);
+        currentLayer.appendChild(div);
         addHistory(true);
         div.querySelector('img').addEventListener('load', () => {
             clearSelected(div);
@@ -63,7 +63,7 @@ function createRectangle(){
     div.style.top = (window.innerHeight/2/zoom - parseFloat(world.style.top) - 100/zoom) + 'px';
     div.innerHTML = "<div class='rectangle' style='background: rgb(128,128,128); outline: 2px solid #000000; outline-offset: -2px; border-radius: 0px;'></div>";
 
-    objects.appendChild(div);
+    currentLayer.appendChild(div);
     addHistory(true);
     clearSelected(div);
     if (!shiftKey) document.getElementById('shapeOptions').style.display = "none";
@@ -82,7 +82,7 @@ function createCircle(){
     div.style.top = (window.innerHeight/2/zoom - parseFloat(world.style.top) - 100/zoom) + 'px';
     div.innerHTML = "<div class='circle' style='background: rgb(128,128,128); outline: 2px solid #000000; outline-offset: -2px;'></div>";
 
-    objects.appendChild(div);
+    currentLayer.appendChild(div);
     addHistory(true);
     clearSelected(div);
     if (!shiftKey) document.getElementById('shapeOptions').style.display = "none";
@@ -116,7 +116,7 @@ function createPolygon(points){ //points = "x,y x,y x,y ..." - e.g. "50,0 100,10
     svg.appendChild(polygon);
     div.appendChild(svg);
 
-    objects.appendChild(div);
+    currentLayer.appendChild(div);
     addHistory(true);
     clearSelected(div);
     if (!shiftKey) document.getElementById('shapeOptions').style.display = "none";

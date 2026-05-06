@@ -24,6 +24,12 @@
         height: 100%;
         object-fit: cover;
     }
+    input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button{
+        -webkit-appearance: none;
+    }
+    input[type=number]{
+        -moz-appearance: textfield;
+    }
     .HBox{
         display: flex;
         flex-direction: row;
@@ -97,12 +103,6 @@
     .dialogBox li{
         list-style-position: inside;
     }
-    .dialogBox input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button{
-        -webkit-appearance: none;
-    }
-    .dialogBox input[type=number]{
-        -moz-appearance: textfield;
-    }
     .dialogBox .x{
         border-radius: 50%;
         width: 20px;
@@ -139,6 +139,39 @@
         border: 1px solid gray;
         border-radius: 2px;
     }
+
+
+    /* LAYERS PANEL  */
+
+    #layersPanel{
+        position: fixed;
+        height: 391px;
+        top: 50%;
+        left: 1%;
+        transform: translateY(-50%);
+        background-color: rgba(179, 200, 232,0.75);
+        border-radius: 4px;
+        overflow-y: scroll;
+        z-index: 0;
+    }
+    #layersPanel .layerTab{
+        background: white;
+        gap: 2px;
+        padding: 2px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        border-radius: 2px;
+        font-size: 10px;
+    }
+    #layersPanel .layerTab input{
+        width: 30px;
+        height: 10px;
+        font-size: 10px;
+    }
+    #layersPanel .layerTab button{
+        font-size: 10px;
+    }
+
 
     /* TOOLBARS */
 
@@ -195,12 +228,6 @@
         white-space: nowrap;
         text-align: center;
     }
-    #objectToolbar input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button{
-        -webkit-appearance: none;
-    }
-    #objectToolbar input[type=number]{
-        -moz-appearance: textfield;
-    }
     #fontDropdown{
         position: absolute;
         left: 0px;
@@ -219,30 +246,6 @@
         font-size: 12px;
         border: 1px solid gray;
         background: none;
-    }
-
-
-    /* MAIN CANVAS ELEMENTS */
-
-    #cameraLayer{
-        width: 0px;
-        height: 0px;
-        position: absolute;
-        top: 0;
-        left: 0;
-        transform-origin: 0 0;
-        z-index: 0;
-    }
-    #world{
-        width: 0px;
-        height: 0px;
-        position: relative;
-    }
-    #worldBorder{
-        position: relative;
-        background: white;
-        outline: calc(var(--border-width)*2) solid black;
-        z-index: 0;
     }
 
 
@@ -353,9 +356,37 @@
     }
 
 
-    /* ALL OBJECTS */
+    /* MAIN CANVAS ELEMENTS */
 
-    #objects{
+    #cameraLayer{
+        width: 0px;
+        height: 0px;
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform-origin: 0 0;
+        z-index: 0;
+    }
+    #world{
+        width: 0px;
+        height: 0px;
+        position: relative;
+    }
+    #worldBackground{
+        position: relative;
+        background: white;
+        outline: none;
+        z-index: 0;
+        transform-origin: center;
+    }
+    #worldBorder{
+        position: relative;
+        /*background: rgba(255,255,255,.3);*/
+        outline: calc(var(--border-width)*2) solid black;
+        transform-origin: center;
+        pointer-events: none;
+    }
+    #layers{
         position: absolute;
         left: 0px;
         top: 0px;
@@ -363,6 +394,17 @@
         width: 0px;
         z-index: 2;
     }
+    #layers .layer{
+        position: absolute;
+        left: 0px;
+        top: 0px;
+        height: 0px;
+        width: 0px;
+        will-change: transform;
+    }
+
+
+    /* ALL OBJECTS */
 
     .object{
         position: absolute;

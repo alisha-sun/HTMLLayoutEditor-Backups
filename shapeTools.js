@@ -1,7 +1,7 @@
 /* SHAPE STYLE FUNCTIONS */
 
 function applyShapeColorToSelected(){
-	let shapes = objects.querySelectorAll('.shape.selected');
+	let shapes = currentLayer.querySelectorAll('.shape.selected');
     if (shapes.length === 0) return;
 
     let color = document.getElementById('shapeColorInput').value;
@@ -19,7 +19,7 @@ function applyShapeColorToSelected(){
 }
 
 function applyBorderColorToSelected(){
-	let shapes = objects.querySelectorAll('.shape.selected');
+	let shapes = currentLayer.querySelectorAll('.shape.selected');
     if (shapes.length === 0) return;
 
     let color = document.getElementById('borderColorInput').value;

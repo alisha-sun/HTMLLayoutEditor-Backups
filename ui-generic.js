@@ -142,7 +142,7 @@ function updateObjectToolbar(){
         return;
     }
 
-    const textboxes = objects.querySelectorAll('.textbox.selected');
+    const textboxes = currentLayer.querySelectorAll('.textbox.selected');
 
     if (textboxes.length === 0){
         textTools.style.display = "none";
@@ -156,7 +156,7 @@ function updateObjectToolbar(){
         toolbar.style.display = "flex";
     }
 
-    const shapes = objects.querySelectorAll('.shape.selected');
+    const shapes = currentLayer.querySelectorAll('.shape.selected');
 
     if (shapes.length === 0){
         shapeTools.style.display = "none";

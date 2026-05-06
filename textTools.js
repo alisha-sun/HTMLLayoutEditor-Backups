@@ -1,7 +1,7 @@
 /* FONT STYLING FUNCTIONS */
 
 function applyFontToSelected(font){
-    let textboxes = objects.querySelectorAll('.textbox.selected');
+    let textboxes = currentLayer.querySelectorAll('.textbox.selected');
     if (textboxes.length === 0) return;
 
     let fontNameInput = document.getElementById('fontNameInput');
@@ -17,7 +17,7 @@ function applyFontToSelected(font){
 }
 
 function changeFontSizes(amount){
-    let textboxes = objects.querySelectorAll('.textbox.selected');
+    let textboxes = currentLayer.querySelectorAll('.textbox.selected');
     if (textboxes.length === 0) return;
 
     let fontSizeInput = document.getElementById('fontSizeInput');
@@ -37,7 +37,7 @@ function changeFontSizes(amount){
     }
 }
 function applyFontSizeToSelected(){
-    let textboxes = objects.querySelectorAll('.textbox.selected');
+    let textboxes = currentLayer.querySelectorAll('.textbox.selected');
     if (textboxes.length === 0) return;
 
     let size = document.getElementById('fontSizeInput').value + "px";

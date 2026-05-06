@@ -1,17 +1,13 @@
 /* SELECTION FUNCTIONS */
 
-function selectObject(obj, update){
+function selectObject(obj){
     if (obj.classList.contains('selected')) return;
+    else if (selectedObjects.length === 1 && selectedObjects[0].classList.contains('textbox')){
+        selectedObjects[0].firstChild.contentEditable = "false"; //textboxes should only be editable if they are the only object selected
+    }
 
     obj.classList.add("selected");
     selectedObjects.push(obj);
-
-    /*if (obj.classList.contains('textbox')){
-        obj.firstChild.contentEditable = "false";
-        window.getSelection().removeAllRanges();
-    }*/
-
-    if (!update) return;
 
     newSelection = true;
     updateSelectedBorder();
@@ -23,8 +19,14 @@ function selectObject(obj, update){
 }
 
 function selectAll(){
-    for (const obj of objects.children){
-        selectObject(obj, false);
+    if (selectedObjects.length === 1 && selectedObjects[0].classList.contains('textbox')){
+        selectedObjects[0].firstChild.contentEditable = "false";
+    }
+    for (const obj of currentLayer.querySelectorAll('.object')){
+        if (!obj.classList.contains('selected')){
+            obj.classList.add("selected");
+            selectedObjects.push(obj);
+        }
     }
     updateSelectedBorder();
     updateObjectToolbar();
@@ -78,7 +80,7 @@ function clearSelected(obj){
     updateObjectToolbar();
 
     if (editHistory.length > 0 && !(len === 1 && flag) && !(len === 0 && !obj)){
-        addHistory(false); //replace to update selected items, only if they actually changed
+        addHistory(false); //replace to update selected items, only if they actually changed.
     }
 }
 

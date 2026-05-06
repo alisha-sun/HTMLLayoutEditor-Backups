@@ -2,31 +2,54 @@
 
 function undo(){
     undoHistory.push(editHistory.pop());
+
     world.innerHTML = editHistory[editHistory.length-1].world;
+
+    worldWidth = editHistory[editHistory.length-1].worldWidth;
+    worldHeight = editHistory[editHistory.length-1].worldHeight;
     currentAngle = editHistory[editHistory.length-1].currentAngle;
     currentAngleRad = editHistory[editHistory.length-1].currentAngleRad;
     centerX = editHistory[editHistory.length-1].centerX;
     centerY = editHistory[editHistory.length-1].centerY;
+
+    layers = document.getElementById('layers');
+    currentLayer = layers.querySelector('.current');
+    reconstructLayersPanel();
+
     selectedObjects = Array.from(document.querySelectorAll('.target.selected'));
     selectedBorder = document.getElementById('selectedBorder');
     selector = document.getElementById('selector');
-    objects = document.getElementById('objects');
+    worldBackground = document.getElementById('worldBackground');
     worldBorder = document.getElementById('worldBorder');
+
+    setLayerVisibility();
+    setLayerPositions();
     updateObjectToolbar();
 }
 
 function redo(){
     world.innerHTML = undoHistory[undoHistory.length-1].world;
+
+    worldWidth = undoHistory[undoHistory.length-1].worldWidth
+    worldHeight = undoHistory[undoHistory.length-1].worldHeight;
     currentAngle = undoHistory[undoHistory.length-1].currentAngle;
     currentAngleRad = undoHistory[undoHistory.length-1].currentAngleRad;
     centerX = undoHistory[undoHistory.length-1].centerX;
-    centerY = undoHistory[undoHistory.length-1].centerY;
+    centerY = undoHistory[undoHistory.length-1].centerY
+
+    layers = document.getElementById('layers');
+    currentLayer = layers.querySelector('.current');
+    reconstructLayersPanel();
+
     selectedObjects = Array.from(document.querySelectorAll('.target.selected'));
     selectedBorder = document.getElementById('selectedBorder');
     selector = document.getElementById('selector');
-    objects = document.getElementById('objects');
+    worldBackground = document.getElementById('worldBackground');
     worldBorder = document.getElementById('worldBorder');
     editHistory.push(undoHistory.pop());
+
+    setLayerVisibility();
+    setLayerPositions();
     updateObjectToolbar();
 }
 
@@ -85,8 +108,9 @@ async function paste(atContextMenu){
                 child.style.left = (x + distanceInDirection(point, 0+angle)) + "px"; //pivot is [0,0] implicitly
                 child.style.top = -(-y + distanceInDirection(point, Math.PI/2+angle)) + "px";
                 }
-                objects.appendChild(child);
-                selectObject(child, false);
+                currentLayer.appendChild(child);
+                //child.classList.add("selected"); //shouldn't be necessary because there's no way to copy something without it being selected
+                selectedObjects.push(child);
             }
         }
         container.remove();
@@ -95,9 +119,11 @@ async function paste(atContextMenu){
         currentAngle = angle*180/Math.PI;
 
         for (const object of selectedObjects){
+            console.log(0);
             if (object.classList.contains('image')){
                 const img = object.querySelector('img');
                 img.addEventListener('load', () => {
+                    console.log("d");
                     updateSelectedBorder();
                 });
             }
@@ -130,6 +156,8 @@ function addHistory(realEdit){
         currentAngle: currentAngle,
         currentAngleRad: currentAngleRad,
         centerX: centerX,
-        centerY: centerY
+        centerY: centerY,
+        worldWidth: worldWidth,
+        worldHeight: worldHeight
     });
 }
