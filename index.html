@@ -4,19 +4,20 @@
 <head>
     <meta charset="UTF-8">
     <title>HTML Editor</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles/style.css">
 
     <!-- The scripts below are used only to define functions -->
-    <script src="selection.js"></script>
-    <script src="edit.js"></script>
-    <script src="object-creation.js"></script>
-    <script src="object-transformation.js"></script>
-    <script src="world-transformation.js"></script>
-    <script src="export.js"></script>
-    <script src="textTools.js"></script>
-    <script src="shapeTools.js"></script>
-    <script src="ui-generic.js"></script>
-    <script src="math-generic.js"></script>
+    <script src="scripts/selection.js"></script>
+    <script src="scripts/edit.js"></script>
+    <script src="scripts/object-creation.js"></script>
+    <script src="scripts/object-transformation.js"></script>
+    <script src="scripts/world-transformation.js"></script>
+    <script src="scripts/export.js"></script>
+    <script src="scripts/textTools.js"></script>
+    <script src="scripts/shapeTools.js"></script>
+    <script src="scripts/layersPanel.js"></script>
+    <script src="scripts/ui-generic.js"></script>
+    <script src="scripts/math-generic.js"></script>
 </head>
 
 <body style="background-color: lightgray;">
@@ -26,6 +27,14 @@
     <div id="transformInfo">
         <div id="mouseCoordinatesDisplay"></div>
         <div id="zoomDisplay"></div>
+    </div>
+
+    <div id="layersPanel" class="VBox" style="padding: 4px">
+        <div class="layerTab VBox" style="outline: 2px solid black">
+            <div class="HBox" style="background:white; padding: 2px;"><div class="layerIndex">1</div><input class="layerNameInput" type='text' onchange="renameLayer(this)" style="width: 60px; color: black" value="Default Layer" onfocus="focusInput(this)" onblur="blurInput(this)" data-default="Unnamed"></input></div>
+            <div class="HBox" style="background:white; padding: 2px;"><div style="margin-right: -2px">Distance:</div><input class="layerDistanceInput" type="number" onchange="changeDistance(this)" value="1"></input></div>
+            <div class="HBox" style="background:white; padding: 2px;"><button onclick="addLayer(this)" style="width: 15px; height: 15px; padding: 0px">+</button><button class="deleteLayerButton" onclick="deleteLayer(this)" style="width: 15px; height: 15px; padding: 0px" disabled>x</button><button class="openLayerButton" onclick="openLayer(this)" disabled>Open</button></div>
+        </div>
     </div>
 
     <div id="mainToolbar" class="HBox" style="padding: 4px">
@@ -56,7 +65,7 @@
         <button onclick="returnToOrigin()">Go to (0,0)</button>
         <button onclick="document.getElementById('fileInput').click()">Import</button>
         <button onclick="openDialogBox(document.getElementById('exportSettings'))">Export</button>
-        <button onclick="openDialogBox(document.getElementById('settings'))">Setting​s</button>
+        <button onclick="openDialogBox(document.getElementById('settings'))">Settings</button>
         <button onclick="openDialogBox(document.getElementById('help'))">HELP</button>
     </div>
     <input id="fileInput" type="file" accept=".html" style="display: none" onchange="importHTML(this)">
@@ -64,7 +73,7 @@
     <div id="objectToolbar" class="HBox" style="padding: 2px; gap: 10px; display: none">
         <div id="textTools" class="HBox" style="margin-left: 2px; margin-right: 2px">
            <div id="fontControl" style="position: relative">
-                <input id="fontNameInput" type="text" oninput="searchFonts()" onfocus="focusInput(this); this.style.fontFamily='Arial'; openFontDropdown()" onblur="resetFontNameInput(objects.querySelectorAll('.textbox.selected')); if (!currentTarget.closest('#fontDropdown')) fontDropdown.style.display = 'none'" style="padding: 2px; width: 105px; font-size: 12px;" data-default="--">
+                <input id="fontNameInput" type="text" oninput="searchFonts()" onfocus="focusInput(this); this.style.fontFamily='Arial'; openFontDropdown()" onblur="resetFontNameInput(currentLayer.querySelectorAll('.textbox.selected')); if (!currentTarget.closest('#fontDropdown')) fontDropdown.style.display = 'none'" style="padding: 2px; width: 105px; font-size: 12px;" data-default="--">
                 <div id="fontDropdown" class="VBox" style="gap: 0px; display: none"></div>
             </div>
             <div id="fontSizeControl" class="HBox" style="gap: 2px; background: white; border: 1px solid gray; border-radius: 3px">
@@ -73,7 +82,7 @@
                 <button onclick="changeFontSizes(-1)" style="margin: 3px">-</button>
             </div>
             <div id="textColorControl" style="position: relative">
-                <input id="textColorInput" type="color" onblur="applyTextColorToSelected()" value="#000000" style="height: 22px; width: 21px;">
+                <input id="textColorInput" type="color" onchange="applyTextColorToSelected()" value="#000000" style="height: 22px; width: 21px;">
                 <button id="textColorButton" style="position: absolute; height: 100%; width: 100%; transform: translateX(-100%);" onclick="document.getElementById('textColorInput').focus(); document.getElementById('textColorInput').click()"><u>A</u></button>
             </div>
             <div id="textDecorationControl" class="HBox" style="gap: 0px; background: white; border: 1px solid gray; border-radius: 3px">
@@ -84,10 +93,10 @@
         </div>
         <div id="shapeTools" class="HBox" style="margin-left: 2px; margin-right: 2px">
             <div id="shapeColorControl" style="position: relative">
-                <input id="shapeColorInput" type="color" onblur="applyShapeColorToSelected()" value="#000000" style="height: 22px; width: 21px;">
+                <input id="shapeColorInput" type="color" onchange="applyShapeColorToSelected()" value="#000000" style="height: 22px; width: 21px;">
             </div>
             <div id="borderColorControl" style="position: relative">
-                <input id="borderColorInput" type="color" onblur="applyBorderColorToSelected()" value="#000000" style="height: 22px; width: 21px;">
+                <input id="borderColorInput" type="color" onchange="applyBorderColorToSelected()" value="#000000" style="height: 22px; width: 21px;">
                 <button id="borderColorButton" style="position: absolute; height: 100%; width: 100%; transform: translateX(-100%); padding: 4px" onclick="document.getElementById('borderColorInput').focus(); document.getElementById('borderColorInput').click()"><div class="rectangle" style="background: transparent; outline: 1px solid black"></button>
             </div>
         </div>
@@ -161,6 +170,12 @@
         <div class="header">View:</div>
         <label style="padding-left: 10px"><input type="checkbox" onclick="if (this.checked) document.getElementById('mouseCoordinatesDisplay').style.display = 'block'; else document.getElementById('mouseCoordinatesDisplay').style.display = 'none'" checked>Display mouse position</label>
         <label style="padding-left: 10px"><input type="checkbox" onclick="if (this.checked) document.getElementById('zoomDisplay').style.display = 'block'; else document.getElementById('zoomDisplay').style.display = 'none'" checked>Display zoom</label>
+        <div class="header">Layers:</div>
+        <div class="HBox">
+            <label style="padding-left: 10px"><input id="showLowerLayers" type="checkbox" onclick="setLayerVisibility(); for (const child of this.closest('.HBox').querySelectorAll('input')) if (child !== this) child.disabled = !this.checked;">Show lower layers: </label>
+            <label style="padding-left: 10px"><input type="radio" name="layerViewSetting" value="flat" onclick="setLayerPositions()" checked disabled>Flat view</label>
+            <label><input type="radio" name="layerViewSetting" value="parallax" onclick="setLayerPositions()" disabled>Parallax</label>
+        </div>
     </div>
 
     <div id="help" class="dialogBox" style="display: none">
@@ -170,6 +185,7 @@
         <li>Pinch gesture OR hold Left Ctrl and scroll to zoom</li>
         <li>Ctrl+Z to undo edits; Ctrl+Y to redo edits</li>
         <li>Click on an object to select it; hold Left Shift to allow multiple selections</li>
+        <li>Ctrl+A to select all objects</li>
         <li>Click anywhere to deselect all objects; hold Left Shift and click to deselect a single object</li>
         <li>Drag and drop selected objects to move them</li>
         <li>Ctrl+C to copy selected; Ctrl+V to paste</li>
@@ -179,24 +195,24 @@
 </div>
 <div id="cameraLayer">
     <div id="world">
-        <div id="worldBorder"></div>
-        <div id="objects"></div>
+        <div id="worldBackground"></div>
+        <div id="layers"><div class="layer current" data-distance="1" data-name="Default Layer"><div class="layerBorder"></div></div></div>
         <div id="selector" class="target" data-rotation="0" data-centerx="0" data-centery="0"></div>
         <div id="selectedBorder" data-rotation="0" data-centerx="0" data-centery="0">
             <div id="rotationhandle" class="target"></div>
-            <div id="topright" class="resizehandle target"></div>
-            <div id="top" class="resizehandle target"></div>
-            <div id="topleft" class="resizehandle target"></div>
-            <div id="left" class="resizehandle target"></div>
-            <div id="bottomleft" class="resizehandle target"></div>
-            <div id="bottom" class="resizehandle target"></div>
-            <div id="bottomright" class="resizehandle target"></div>
-            <div id="right" class="resizehandle target"></div>
+            <div id="topright" class="resizehandle target"><div class="circle" style="background: rgb(154,183,243)"></div></div>
+            <div id="top" class="resizehandle target"><div class="circle" style="background: rgb(154,183,243)"></div></div>
+            <div id="topleft" class="resizehandle target"><div class="circle" style="background: rgb(154,183,243)"></div></div>
+            <div id="left" class="resizehandle target"><div class="circle" style="background: rgb(154,183,243)"></div></div>
+            <div id="bottomleft" class="resizehandle target"><div class="circle" style="background: rgb(154,183,243)"></div></div>
+            <div id="bottom" class="resizehandle target"><div class="circle" style="background: rgb(154,183,243)"></div></div>
+            <div id="bottomright" class="resizehandle target"><div class="circle" style="background: rgb(154,183,243)"></div></div>
+            <div id="right" class="resizehandle target"><div class="circle" style="background: rgb(154,183,243)"></div></div>
         </div>
     </div>
 </div>
 
-<script src="start.js"></script>
+<script src="scripts/start.js"></script>
 
 </body>
 

@@ -1,6 +1,6 @@
 /* SELECTION FUNCTIONS */
 
-function selectObject(obj, update){
+function selectObject(obj){
     if (obj.classList.contains('selected')) return;
     else if (selectedObjects.length === 1 && selectedObjects[0].classList.contains('textbox')){
         selectedObjects[0].firstChild.contentEditable = "false"; //textboxes should only be editable if they are the only object selected
@@ -8,8 +8,6 @@ function selectObject(obj, update){
 
     obj.classList.add("selected");
     selectedObjects.push(obj);
-
-    if (!update) return;
 
     newSelection = true;
     updateSelectedBorder();
@@ -24,8 +22,11 @@ function selectAll(){
     if (selectedObjects.length === 1 && selectedObjects[0].classList.contains('textbox')){
         selectedObjects[0].firstChild.contentEditable = "false";
     }
-    for (const obj of objects.children){
-        selectObject(obj, false);
+    for (const obj of currentLayer.querySelectorAll('.object')){
+        if (!obj.classList.contains('selected')){
+            obj.classList.add("selected");
+            selectedObjects.push(obj);
+        }
     }
     updateSelectedBorder();
     updateObjectToolbar();
@@ -79,7 +80,7 @@ function clearSelected(obj){
     updateObjectToolbar();
 
     if (editHistory.length > 0 && !(len === 1 && flag) && !(len === 0 && !obj)){
-        addHistory(false); //replace to update selected items, only if they actually changed
+        addHistory(false); //replace to update selected items, only if they actually changed.
     }
 }
 
@@ -207,9 +208,9 @@ function getCorners(obj){
     let computed = getComputedStyle(obj);
     let corners = [ //corners without accounting for rotation, in standard coordinates
         [parseFloat(computed.left),-parseFloat(computed.top)], 
-        [parseFloat(computed.left),-(parseFloat(computed.top)+parseFloat(computed.height))],
-        [parseFloat(computed.left)+parseFloat(computed.width),-(parseFloat(computed.top)+parseFloat(computed.height))],
-        [parseFloat(computed.left)+parseFloat(computed.width),-parseFloat(computed.top)]
+        [parseFloat(computed.left),-(parseFloat(computed.top)+parseFloat(computed.height)*getScale(currentLayer))],
+        [parseFloat(computed.left)+parseFloat(computed.width)*getScale(currentLayer),-(parseFloat(computed.top)+parseFloat(computed.height)*getScale(currentLayer))],
+        [parseFloat(computed.left)+parseFloat(computed.width)*getScale(currentLayer),-parseFloat(computed.top)]
     ]
 
     let pivot = [corners[0][0],corners[0][1]]; //pivot is top-left because transform-origin of objects is top-left

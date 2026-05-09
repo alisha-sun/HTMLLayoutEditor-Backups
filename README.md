@@ -1,5 +1,5 @@
 # HTMLLayoutEditor
-A drag-and-drop layout editor built entirely in plain HTML, CSS, and JavaScript, used to design and export your own HTML pages directly in the browser.
+A drag-and-drop layout editor built entirely in plain HTML, CSS, and JavaScript, used to design and export your own HTML pages directly in the browser. https://alisha-sun.github.io/HTMLLayoutEditor/
 
 ## NOTABLE FEATURES
 
@@ -26,6 +26,7 @@ A drag-and-drop layout editor built entirely in plain HTML, CSS, and JavaScript,
 - Pan with middle mouse button
 - Zoom with Ctrl + scroll
 - Resizable workspace
+- Create layers and set their distance; layers further away move slower when panning
 
 ### Import/Export
 - Export to an HTML file with configurable settings:

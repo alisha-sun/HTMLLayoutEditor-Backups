@@ -1,6 +1,7 @@
 /* GLOBAL VARIABLES + ACTIONS ON START */
 
 const DEFAULTBORDERSIZE = 816;
+const EPSILON = 1e-14;
 
 const camera = document.getElementById('cameraLayer');
     let zoom;
@@ -9,16 +10,27 @@ const camera = document.getElementById('cameraLayer');
     camera.style.transform = `translate(0px, 0px) scale(${zoom})`;
     document.documentElement.style.setProperty('--border-width', `${1/(zoom+0.0075) + 0.5}px`);
 const world = document.getElementById('world');
+    let worldWidth = DEFAULTBORDERSIZE;
+    let worldHeight = DEFAULTBORDERSIZE;
     world.style.left = window.innerWidth/2/zoom + "px";
     world.style.top = window.innerHeight/2/zoom + "px";
-let worldBorder = document.getElementById('worldBorder');
-    worldBorder.style.width = DEFAULTBORDERSIZE + "px";
-    worldBorder.style.height = DEFAULTBORDERSIZE + "px";
-    worldBorder.style.left = -DEFAULTBORDERSIZE/2 + "px";
-    worldBorder.style.top = -DEFAULTBORDERSIZE/2 + "px";
-let objects = document.getElementById('objects');
+let worldBackground = document.getElementById('worldBackground');
+    worldBackground.style.width = DEFAULTBORDERSIZE + "px";
+    worldBackground.style.height = DEFAULTBORDERSIZE + "px";
+    worldBackground.style.left = -DEFAULTBORDERSIZE/2 + "px";
+    worldBackground.style.top = -DEFAULTBORDERSIZE/2 + "px";
 let selectedBorder = document.getElementById('selectedBorder');
 let selector = document.getElementById('selector');
+
+let layers = document.getElementById('layers');
+    let currentLayer = layers.firstChild;
+    currentLayer.querySelector('.layerBorder').style.width = DEFAULTBORDERSIZE + "px";
+    currentLayer.querySelector('.layerBorder').style.height = DEFAULTBORDERSIZE + "px";
+    currentLayer.querySelector('.layerBorder').style.left = -DEFAULTBORDERSIZE/2 + "px";
+    currentLayer.querySelector('.layerBorder').style.top = -DEFAULTBORDERSIZE/2 + "px";
+let layersPanel = document.getElementById('layersPanel');
+    let currentLayerTab = document.getElementById('layersPanel').querySelector('.layerTab');
+let layersArray = [{layerTab: currentLayerTab, layer: currentLayer}];
 
 const ui = document.getElementById('ui');
     let isOverUI = ui.matches(':hover');
@@ -73,7 +85,7 @@ document.addEventListener('mousedown', (e) => {
                 clearSelected(obj);
             }
             else{
-                selectObject(obj, true);
+                selectObject(obj);
             }
         }
         else if (obj && obj.classList.contains('resizehandle')){
@@ -133,9 +145,9 @@ document.addEventListener('mouseup', (e) => {
                 deselectObject(obj);
             }
         }
-        else if (Math.abs(parseFloat(selectedBorder.dataset.rotation)-currentAngle) > 1e-14 || Math.abs(parseFloat(selectedBorder.dataset.centerX)-centerX) > 1e-14 || Math.abs(parseFloat(selectedBorder.dataset.centerY)-centerY) > 1e-14){
+        else if (Math.abs(parseFloat(selectedBorder.dataset.rotation)-currentAngle) > EPSILON || Math.abs(parseFloat(selectedBorder.dataset.centerX)-centerX) > EPSILON || Math.abs(parseFloat(selectedBorder.dataset.centerY)-centerY) > EPSILON){
             addHistory(true); //after any successful transform edit
-            if (e.target.closest('.textbox')){
+            if (e.target.closest('.textbox') && selectedObjects.length === 1){
                 e.target.closest('.textbox').firstChild.contentEditable = "true";
             }
             updateSelectedBorder(); //specifically, after weird resize transformations
@@ -182,8 +194,7 @@ document.addEventListener('mousemove', e => {
         }
     }
     else if (middleMouse && !inAnimation && !inDialogBox){
-        world.style.left = worldStartX + (mouseX - mouseStartXMiddleClick)/zoom + "px";
-        world.style.top = worldStartY + (mouseY - mouseStartYMiddleClick)/zoom + "px";
+        worldPan();
     }
 });
 
@@ -191,22 +202,7 @@ document.addEventListener('wheel', e => {
     if (isOverUI || !(contextMenu.style.display === "none")) return;
     e.preventDefault();
     if (e.ctrlKey && !middleMouse && !leftMouse && !inAnimation){
-        worldStartX = parseFloat(world.style.left);
-        worldStartY = parseFloat(world.style.top);
-        const scaleAmount = 1.1;
-        if (e.deltaY < 0){
-            zoom *= scaleAmount;
-            world.style.left = worldStartX - mouseX*(scaleAmount-1)/zoom + "px";
-            world.style.top = worldStartY - mouseY*(scaleAmount-1)/zoom + "px";
-        }
-        else{
-            world.style.left = worldStartX + mouseX*(scaleAmount-1)/zoom + "px";
-            world.style.top = worldStartY + mouseY*(scaleAmount-1)/zoom + "px";
-            zoom /= scaleAmount;
-        }
-        camera.style.transform = `translate(0px, 0px) scale(${zoom})`;
-        document.getElementById('zoomDisplay').textContent = `Zoom: ${Math.round(zoom*100)/100}`;
-        document.documentElement.style.setProperty('--border-width', `${1/(zoom+0.0075) + 0.5}px`);
+        worldZoom(e);
     }
 }, {passive: false});
 
@@ -296,3 +292,7 @@ document.addEventListener('contextmenu', (e) => {
         openContextMenu(obj);
     }
 }, {passive: false});
+
+window.addEventListener('resize', () => {
+    setLayerPositions();
+});

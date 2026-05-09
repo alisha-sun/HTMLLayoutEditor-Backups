@@ -2,41 +2,62 @@
 
 function undo(){
     undoHistory.push(editHistory.pop());
+
     world.innerHTML = editHistory[editHistory.length-1].world;
+
+    worldWidth = editHistory[editHistory.length-1].worldWidth;
+    worldHeight = editHistory[editHistory.length-1].worldHeight;
     currentAngle = editHistory[editHistory.length-1].currentAngle;
     currentAngleRad = editHistory[editHistory.length-1].currentAngleRad;
     centerX = editHistory[editHistory.length-1].centerX;
     centerY = editHistory[editHistory.length-1].centerY;
+
+    layers = document.getElementById('layers');
+    currentLayer = layers.querySelector('.current');
+    reconstructLayersPanel();
+
     selectedObjects = Array.from(document.querySelectorAll('.target.selected'));
     selectedBorder = document.getElementById('selectedBorder');
     selector = document.getElementById('selector');
-    objects = document.getElementById('objects');
-    worldBorder = document.getElementById('worldBorder');
+    worldBackground = document.getElementById('worldBackground');
+
+    setLayerVisibility();
+    setLayerPositions();
     updateObjectToolbar();
 }
 
 function redo(){
     world.innerHTML = undoHistory[undoHistory.length-1].world;
+
+    worldWidth = undoHistory[undoHistory.length-1].worldWidth
+    worldHeight = undoHistory[undoHistory.length-1].worldHeight;
     currentAngle = undoHistory[undoHistory.length-1].currentAngle;
     currentAngleRad = undoHistory[undoHistory.length-1].currentAngleRad;
     centerX = undoHistory[undoHistory.length-1].centerX;
-    centerY = undoHistory[undoHistory.length-1].centerY;
+    centerY = undoHistory[undoHistory.length-1].centerY
+
+    layers = document.getElementById('layers');
+    currentLayer = layers.querySelector('.current');
+    reconstructLayersPanel();
+
     selectedObjects = Array.from(document.querySelectorAll('.target.selected'));
     selectedBorder = document.getElementById('selectedBorder');
     selector = document.getElementById('selector');
-    objects = document.getElementById('objects');
-    worldBorder = document.getElementById('worldBorder');
+    worldBackground = document.getElementById('worldBackground');
     editHistory.push(undoHistory.pop());
+
+    setLayerVisibility();
+    setLayerPositions();
     updateObjectToolbar();
 }
 
 function copySelected(){
     if (selectedObjects.length === 0) return;
-    let s = `<div data-width='${selectedBorder.style.width}' data-height='${selectedBorder.style.height}' data-angle='${currentAngleRad}'>`;
-    for (const object of selectedObjects){
-        s = s + object.outerHTML;
+    let s = '';
+    for (const object of currentLayer.querySelectorAll('.object.selected')){ //cant use selectedObjects because the order will be messed up
+        s += object.outerHTML;
     }
-    return s + `</div>`;
+    return `<div data-width='${selectedBorder.style.width}' data-height='${selectedBorder.style.height}' data-angle='${currentAngleRad}' data-scale='${getScale(currentLayer)}'>` + s + `</div>`;
 }
 
 async function paste(atContextMenu){
@@ -72,23 +93,25 @@ async function paste(atContextMenu){
         const width = parseFloat(container.firstChild.dataset.width);
         const height = parseFloat(container.firstChild.dataset.height);
         const angle = parseFloat(container.firstChild.dataset.angle);
+        const previousScale = parseFloat(container.firstChild.dataset.scale);
         
         if (isNaN(width) || isNaN(height) || isNaN(angle)) return;
 
         clearSelected();
-        addHistory(true);
+        for (const object of data.querySelectorAll('.object')){
+            object.style.transform = `rotate(${object.dataset.rotation}deg) scale(${getScale(currentLayer)})`; //changing scale logic
+            object.style.left = parseFloat(object.style.left)/previousScale*getScale(currentLayer) + "px";
+            object.style.top = parseFloat(object.style.top)/previousScale*getScale(currentLayer) + "px";
 
-        for (const child of data.querySelectorAll('*')){
-            if (child && child.classList.contains('object')){ //not fully tested
-                let point = [width*child.dataset.distanceFromLeft,-height*child.dataset.distanceFromTop];
-                if (x && y){
-                child.style.left = (x + distanceInDirection(point, 0+angle)) + "px"; //pivot is [0,0] implicitly
-                child.style.top = -(-y + distanceInDirection(point, Math.PI/2+angle)) + "px";
-                }
-                objects.appendChild(child);
-                //child.classList.add("selected"); //shouldn't be necessary because there's no way to copy something without it being selected
-                selectedObjects.push(child);
+            if (x && y){
+                let point = [width*parseFloat(object.dataset.distanceFromLeft)/previousScale*getScale(currentLayer),-height*parseFloat(object.dataset.distanceFromTop)/previousScale*getScale(currentLayer)];
+                object.style.left = (x + distanceInDirection(point, 0+angle)) + "px"; //pivot is [0,0] implicitly
+                object.style.top = -(-y + distanceInDirection(point, Math.PI/2+angle)) + "px";
             }
+
+            currentLayer.appendChild(object);
+            //object.classList.add("selected"); //shouldn't be necessary because there's no way to copy something without it being selected
+            selectedObjects.push(object);
         }
         container.remove();
 
@@ -106,6 +129,7 @@ async function paste(atContextMenu){
 
         updateSelectedBorder();
         updateObjectToolbar();
+        addHistory(true);
     }
 }
 
@@ -131,6 +155,8 @@ function addHistory(realEdit){
         currentAngle: currentAngle,
         currentAngleRad: currentAngleRad,
         centerX: centerX,
-        centerY: centerY
+        centerY: centerY,
+        worldWidth: worldWidth,
+        worldHeight: worldHeight
     });
 }

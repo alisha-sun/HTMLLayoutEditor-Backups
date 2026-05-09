@@ -1,5 +1,7 @@
 /* TRANSFORMATION FUNCTIONS */
 
+/* All of these are unaffected by the scale of the current layer */
+
 function moveSelected(){
     movingObject = true;
 
@@ -23,7 +25,7 @@ function rotateSelected(){
     let topLeft;
     
     for (const object of selectedObjects){
-        object.style.transform = `rotate(${parseFloat(object.dataset.previousRotation)+(currentAngle-startAngle)}deg)`;
+        object.style.transform = `rotate(${parseFloat(object.dataset.previousRotation)+(currentAngle-startAngle)}deg) scale(${getScale(currentLayer)})`;
         object.dataset.rotation = parseFloat(object.dataset.previousRotation)+(currentAngle-startAngle);
         topLeft = [parseFloat(selectedBorder.style.left)+parseFloat(object.dataset.distanceFromLeft)*parseFloat(selectedBorder.style.width),-(parseFloat(selectedBorder.style.top)+parseFloat(object.dataset.distanceFromTop)*parseFloat(selectedBorder.style.height))];
         rotatePoint(topLeft,[centerX,-centerY],-Math.PI*(currentAngle)/180);
